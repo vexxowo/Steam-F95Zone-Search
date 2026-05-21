@@ -36,6 +36,5 @@ To use this script, you need a userscript manager installed in your browser.
        * **@connect f95zone.to**: Restricts the script's communication solely to the F95Zone domain for your security.
 
 ### 📝 Credits & Attribution
-* **Development**: Created with Claude and Gemini.
 
 * **Inspiration**: This script was inspired by [FunkyJustin's Userscripts-collection](https://github.com/FunkyJustin/Userscripts-collection/blob/main/F95Zone%2C%20Ryuugames%2C%20and%20DLsite%20Search%20Buttons%20for%20Steam.user.js).
