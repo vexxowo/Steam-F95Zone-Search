@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steam → F95Zone Search
 // @namespace    http://tampermonkey.net/
-// @version      1.2
+// @version      1.2.1
 // @description  Adds a dedicated F95Zone search button to Steam Store, Community Hub, and SteamDB pages
 // @author       vexxowo
 // @match        https://store.steampowered.com/app/*
@@ -69,11 +69,32 @@
 
     // ── Steam store & community hub ──────────────────────────────────────────
 
+    // Language-independent: finds the sibling nav button by its destination URL
+    // (Store page <-> Community Hub for the current app) instead of its text.
+    function findSteamNavLink() {
+        const appIdMatch = location.pathname.match(/\/app\/(\d+)/);
+        if (!appIdMatch) return null;
+        const appId = appIdMatch[1];
+
+        const wantedHost = location.hostname === 'store.steampowered.com'
+            ? 'steamcommunity.com'
+            : 'store.steampowered.com';
+
+        return [...document.querySelectorAll('a.btnv6_blue_hoverfade.btn_medium')].find(a => {
+            if (a.classList.contains('f95zone-btn')) return false;
+            if (a.offsetHeight === 0) return false;
+            try {
+                const u = new URL(a.href, location.href);
+                return u.hostname === wantedHost &&
+                       u.pathname.replace(/\/+$/, '') === `/app/${appId}`;
+            } catch (e) {
+                return false;
+            }
+        }) || null;
+    }
+
     function injectSteam() {
-        const targetLink = [...document.querySelectorAll('a')].find(a => {
-            const text = a.textContent.trim();
-            return text === 'Store Page' || text === 'Community Hub';
-        });
+        const targetLink = findSteamNavLink();
         const titleEl = document.querySelector('#appHubAppName, .apphub_AppName, .persona_name.text_white a');
 
         if (!targetLink || !titleEl) return false;
@@ -105,10 +126,11 @@
         `;
 
         const img = document.createElement('img');
-        img.src    = 'https://f95zone.to/favicon.ico';
         img.width  = 16;
         img.height = 16;
         img.style.cssText = 'vertical-align: middle; pointer-events: none;';
+        // Load via GM_xmlhttpRequest so a CSP or tracker/ad blocker can't leave a blank button
+        fetchFavicon(img);
         btn.appendChild(img);
         navBar.insertBefore(btn, targetLink);
 
